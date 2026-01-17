@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0d0d0d;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .stopwatch {
+            background: #161616;
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 24px;
+            border: 1px solid #222;
+        }
+
+        .time-display {
+            font-size: 4.5rem;
+            font-weight: 200;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 2px;
+            color: #fff;
+            margin-bottom: 32px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        button {
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 12px 32px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-start {
+            background: #2d7d46;
+            color: #fff;
+        }
+
+        .btn-start:hover {
+            background: #359952;
+        }
+
+        .btn-stop {
+            background: #c43c3c;
+            color: #fff;
+        }
+
+        .btn-stop:hover {
+            background: #d94545;
+        }
+
+        .btn-reset {
+            background: #2a2a2a;
+            color: #aaa;
+        }
+
+        .btn-reset:hover {
+            background: #333;
+            color: #fff;
+        }
+
+        .note-entry {
+            background: #161616;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid #222;
+            display: none;
+        }
+
+        .note-entry.visible {
+            display: block;
+            animation: slideIn 0.2s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .note-entry h3 {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: #888;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .note-entry textarea {
+            width: 100%;
+            background: #0d0d0d;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 14px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: #e0e0e0;
+            resize: none;
+            height: 80px;
+            margin-bottom: 16px;
+        }
+
+        .note-entry textarea:focus {
+            outline: none;
+            border-color: #555;
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .color-option {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.15s ease;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.selected {
+            border-color: #fff;
+        }
+
+        .color-1 { background: #5c7cfa; }
+        .color-2 { background: #51cf66; }
+        .color-3 { background: #fcc419; }
+        .color-4 { background: #ff8c42; }
+        .color-5 { background: #f06595; }
+        .color-6 { background: #9775fa; }
+
+        .btn-save {
+            background: #2d7d46;
+            color: #fff;
+            width: 100%;
+        }
+
+        .btn-save:hover {
+            background: #359952;
+        }
+
+        .history {
+            background: #161616;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #222;
+        }
+
+        .history h2 {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .total-time {
+            color: #aaa;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .entries {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .entry {
+            background: #0d0d0d;
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            border-left: 4px solid;
+        }
+
+        .entry-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .entry-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .entry-duration {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #fff;
+            margin-bottom: 4px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .entry-note {
+            font-size: 0.9rem;
+            color: #999;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .entry-time {
+            font-size: 0.75rem;
+            color: #555;
+            flex-shrink: 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #555;
+            padding: 30px;
+            font-size: 0.9rem;
+        }
+
+        .entry-actions {
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+
+        .entry:hover .entry-actions {
+            opacity: 1;
+        }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: #555;
+            cursor: pointer;
+            padding: 4px;
+            font-size: 1.1rem;
+            line-height: 1;
+        }
+
+        .btn-delete:hover {
+            color: #c43c3c;
+        }
+
+        /* Calendar Sidebar */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .sidebar-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .calendar-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 300px;
+            height: 100vh;
+            background: #161616;
+            border-right: 1px solid #222;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            z-index: 101;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .calendar-sidebar.open {
+            transform: translateX(0);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-header h3 {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .calendar-nav button {
+            background: #2a2a2a;
+            border: none;
+            color: #aaa;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            font-size: 1.2rem;
+        }
+
+        .calendar-nav button:hover {
+            background: #333;
+            color: #fff;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .calendar-weekday {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #555;
+            padding: 8px 0;
+            text-transform: uppercase;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: #888;
+            position: relative;
+            transition: all 0.15s ease;
+        }
+
+        .calendar-day:hover:not(.disabled):not(.empty) {
+            background: #2a2a2a;
+            color: #fff;
+        }
+
+        .calendar-day.today {
+            background: #2d7d46;
+            color: #fff;
+        }
+
+        .calendar-day.selected {
+            background: #5c7cfa;
+            color: #fff;
+        }
+
+        .calendar-day.disabled {
+            color: #333;
+            cursor: not-allowed;
+        }
+
+        .calendar-day.empty {
+            cursor: default;
+        }
+
+        .calendar-day .has-entries {
+            width: 4px;
+            height: 4px;
+            background: #5c7cfa;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 4px;
+        }
+
+        .calendar-day.today .has-entries,
+        .calendar-day.selected .has-entries {
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .btn-calendar {
+            background: none;
+            border: none;
+            color: #555;
+            cursor: pointer;
+            padding: 4px 8px;
+            font-size: 1.1rem;
+            transition: color 0.15s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-calendar:hover {
+            color: #fff;
+        }
+
+        .history-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .log-title {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .selected-date {
+            font-size: 0.75rem;
+            color: #5c7cfa;
+            margin-left: 4px;
+        }
+
+        .btn-back-today {
+            background: #2a2a2a;
+            color: #aaa;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            margin-left: auto;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+        .btn-back-today:hover {
+            background: #333;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <!-- Calendar Sidebar -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div class="calendar-sidebar" id="calendarSidebar">
+        <div class="calendar-header">
+            <h3 id="calendarMonth">January 2026</h3>
+            <div class="calendar-nav">
+                <button id="prevMonth">&#8249;</button>
+                <button id="nextMonth">&#8250;</button>
+            </div>
+        </div>
+        <div class="calendar-grid" id="calendarGrid">
+            <div class="calendar-weekday">Sun</div>
+            <div class="calendar-weekday">Mon</div>
+            <div class="calendar-weekday">Tue</div>
+            <div class="calendar-weekday">Wed</div>
+            <div class="calendar-weekday">Thu</div>
+            <div class="calendar-weekday">Fri</div>
+            <div class="calendar-weekday">Sat</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>Time Tracker</h1>
+
+        <div class="stopwatch">
+            <div class="time-display" id="display">00:00:00</div>
+            <div class="controls">
+                <button class="btn-start" id="startBtn">Start</button>
+                <button class="btn-reset" id="resetBtn">Reset</button>
+            </div>
+        </div>
+
+        <div class="note-entry" id="noteEntry">
+            <h3>What did you work on?</h3>
+            <textarea id="noteText" placeholder="Enter a note..."></textarea>
+            <div class="color-picker" id="colorPicker">
+                <div class="color-option color-1 selected" data-color="#5c7cfa"></div>
+                <div class="color-option color-2" data-color="#51cf66"></div>
+                <div class="color-option color-3" data-color="#fcc419"></div>
+                <div class="color-option color-4" data-color="#ff8c42"></div>
+                <div class="color-option color-5" data-color="#f06595"></div>
+                <div class="color-option color-6" data-color="#9775fa"></div>
+            </div>
+            <button class="btn-save" id="saveBtn">Save Entry</button>
+        </div>
+
+        <div class="history">
+            <h2>
+                <div class="history-header">
+                    <button class="btn-calendar" id="calendarBtn" title="Browse dates">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                    </button>
+                    <span class="log-title" id="logTitle">Today's Log</span>
+                    <span class="selected-date" id="selectedDate"></span>
+                    <button class="btn-back-today" id="backToToday" style="display: none;">Back to Today</button>
+                </div>
+                <span class="total-time" id="totalTime"></span>
+            </h2>
+            <div class="entries" id="entries">
+                <div class="empty-state">No entries yet. Start tracking!</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let isRunning = false;
+        let startTime = 0;
+        let elapsedTime = 0;
+        let timerInterval = null;
+        let selectedColor = '#5c7cfa';
+        let pendingDuration = 0;
+        let viewingDate = null; // null means today
+        let calendarMonth = new Date().getMonth();
+        let calendarYear = new Date().getFullYear();
+
+        // DOM Elements
+        const display = document.getElementById('display');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const noteEntry = document.getElementById('noteEntry');
+        const noteText = document.getElementById('noteText');
+        const colorPicker = document.getElementById('colorPicker');
+        const saveBtn = document.getElementById('saveBtn');
+        const entriesContainer = document.getElementById('entries');
+        const totalTimeEl = document.getElementById('totalTime');
+        const calendarBtn = document.getElementById('calendarBtn');
+        const calendarSidebar = document.getElementById('calendarSidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const calendarGrid = document.getElementById('calendarGrid');
+        const calendarMonthEl = document.getElementById('calendarMonth');
+        const prevMonthBtn = document.getElementById('prevMonth');
+        const nextMonthBtn = document.getElementById('nextMonth');
+        const logTitle = document.getElementById('logTitle');
+        const selectedDateEl = document.getElementById('selectedDate');
+        const backToTodayBtn = document.getElementById('backToToday');
+
+        // Storage
+        const STORAGE_KEY = 'timeTrackerEntries';
+
+        function getTodayKey() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function getDateKey(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function loadEntries() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (!data) return [];
+            const allEntries = JSON.parse(data);
+            const dateKey = viewingDate || getTodayKey();
+            return allEntries.filter(e => e.date === dateKey);
+        }
+
+        function getAllEntries() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (!data) return [];
+            return JSON.parse(data);
+        }
+
+        function getDatesWithEntries() {
+            const entries = getAllEntries();
+            return new Set(entries.map(e => e.date));
+        }
+
+        function saveEntry(entry) {
+            const data = localStorage.getItem(STORAGE_KEY);
+            const allEntries = data ? JSON.parse(data) : [];
+            allEntries.unshift(entry);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(allEntries));
+        }
+
+        function deleteEntry(id) {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (!data) return;
+            let allEntries = JSON.parse(data);
+            allEntries = allEntries.filter(e => e.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(allEntries));
+            renderEntries();
+        }
+
+        // Time formatting
+        function formatTime(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            return [hours, minutes, seconds]
+                .map(v => v.toString().padStart(2, '0'))
+                .join(':');
+        }
+
+        function formatTimeShort(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            if (hours > 0) {
+                return `${hours}h ${minutes}m`;
+            } else if (minutes > 0) {
+                return `${minutes}m ${seconds}s`;
+            } else {
+                return `${seconds}s`;
+            }
+        }
+
+        // Stopwatch
+        function updateDisplay() {
+            display.textContent = formatTime(elapsedTime);
+        }
+
+        function startTimer() {
+            isRunning = true;
+            startTime = Date.now() - elapsedTime;
+            startBtn.textContent = 'Stop';
+            startBtn.className = 'btn-stop';
+            noteEntry.classList.remove('visible');
+
+            timerInterval = setInterval(() => {
+                elapsedTime = Date.now() - startTime;
+                updateDisplay();
+            }, 100);
+        }
+
+        function stopTimer() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            startBtn.textContent = 'Start';
+            startBtn.className = 'btn-start';
+
+            if (elapsedTime > 0) {
+                pendingDuration = elapsedTime;
+                noteEntry.classList.add('visible');
+                noteText.focus();
+            }
+        }
+
+        function resetTimer() {
+            stopTimer();
+            elapsedTime = 0;
+            pendingDuration = 0;
+            updateDisplay();
+            noteEntry.classList.remove('visible');
+            noteText.value = '';
+        }
+
+        // Event Listeners
+        startBtn.addEventListener('click', () => {
+            if (isRunning) {
+                stopTimer();
+            } else {
+                startTimer();
+            }
+        });
+
+        resetBtn.addEventListener('click', resetTimer);
+
+        colorPicker.addEventListener('click', (e) => {
+            if (e.target.classList.contains('color-option')) {
+                document.querySelectorAll('.color-option').forEach(c => c.classList.remove('selected'));
+                e.target.classList.add('selected');
+                selectedColor = e.target.dataset.color;
+            }
+        });
+
+        saveBtn.addEventListener('click', () => {
+            const entry = {
+                id: Date.now().toString(),
+                date: getTodayKey(),
+                duration: pendingDuration,
+                note: noteText.value.trim() || 'No note',
+                color: selectedColor,
+                timestamp: Date.now()
+            };
+
+            saveEntry(entry);
+            resetTimer();
+            renderEntries();
+        });
+
+        // Render entries
+        function renderEntries() {
+            const entries = loadEntries();
+            const isToday = !viewingDate || viewingDate === getTodayKey();
+
+            // Update title
+            if (isToday) {
+                logTitle.textContent = "Today's Log";
+                selectedDateEl.textContent = '';
+                backToTodayBtn.style.display = 'none';
+            } else {
+                const date = new Date(viewingDate + 'T00:00:00');
+                const formatted = date.toLocaleDateString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric'
+                });
+                logTitle.textContent = 'Log';
+                selectedDateEl.textContent = formatted;
+                backToTodayBtn.style.display = 'block';
+            }
+
+            if (entries.length === 0) {
+                const msg = isToday ? 'No entries yet. Start tracking!' : 'No entries for this day.';
+                entriesContainer.innerHTML = `<div class="empty-state">${msg}</div>`;
+                totalTimeEl.textContent = '';
+                return;
+            }
+
+            const totalMs = entries.reduce((sum, e) => sum + e.duration, 0);
+            totalTimeEl.textContent = formatTime(totalMs);
+
+            entriesContainer.innerHTML = entries.map(entry => {
+                const time = new Date(entry.timestamp).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                return `
+                    <div class="entry" style="border-left-color: ${entry.color}">
+                        <div class="entry-content">
+                            <div class="entry-duration">${formatTimeShort(entry.duration)}</div>
+                            <div class="entry-note">${escapeHtml(entry.note)}</div>
+                        </div>
+                        <div class="entry-time">${time}</div>
+                        <div class="entry-actions">
+                            <button class="btn-delete" onclick="deleteEntry('${entry.id}')" title="Delete">×</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Make deleteEntry available globally
+        window.deleteEntry = deleteEntry;
+
+        // Calendar functionality
+        function openCalendar() {
+            calendarSidebar.classList.add('open');
+            sidebarOverlay.classList.add('visible');
+            renderCalendar();
+        }
+
+        function closeCalendar() {
+            calendarSidebar.classList.remove('open');
+            sidebarOverlay.classList.remove('visible');
+        }
+
+        function renderCalendar() {
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'];
+
+            calendarMonthEl.textContent = `${monthNames[calendarMonth]} ${calendarYear}`;
+
+            // Remove existing day elements
+            const existingDays = calendarGrid.querySelectorAll('.calendar-day');
+            existingDays.forEach(day => day.remove());
+
+            const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
+            const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+            const today = new Date();
+            const todayKey = getTodayKey();
+            const datesWithEntries = getDatesWithEntries();
+            const currentViewDate = viewingDate || todayKey;
+
+            // Add empty cells for days before the first day of the month
+            for (let i = 0; i < firstDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'calendar-day empty';
+                calendarGrid.appendChild(emptyDay);
+            }
+
+            // Add day cells
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayEl = document.createElement('div');
+                dayEl.className = 'calendar-day';
+                dayEl.textContent = day;
+
+                const dateObj = new Date(calendarYear, calendarMonth, day);
+                const dateKey = getDateKey(dateObj);
+
+                // Check if this is today
+                const isToday = dateKey === todayKey;
+                if (isToday) {
+                    dayEl.classList.add('today');
+                }
+
+                // Check if this is the selected/viewing date
+                if (dateKey === currentViewDate) {
+                    dayEl.classList.add('selected');
+                }
+
+                // Check if it's a future date
+                const isFuture = dateObj > today;
+                if (isFuture) {
+                    dayEl.classList.add('disabled');
+                } else {
+                    // Add click handler for non-future dates
+                    dayEl.addEventListener('click', () => selectDate(dateKey));
+                }
+
+                // Add indicator for days with entries
+                if (datesWithEntries.has(dateKey)) {
+                    const indicator = document.createElement('div');
+                    indicator.className = 'has-entries';
+                    dayEl.appendChild(indicator);
+                }
+
+                calendarGrid.appendChild(dayEl);
+            }
+
+            // Update next month button state
+            const nextMonthDate = new Date(calendarYear, calendarMonth + 1, 1);
+            if (nextMonthDate > today) {
+                nextMonthBtn.style.opacity = '0.3';
+                nextMonthBtn.style.pointerEvents = 'none';
+            } else {
+                nextMonthBtn.style.opacity = '1';
+                nextMonthBtn.style.pointerEvents = 'auto';
+            }
+        }
+
+        function selectDate(dateKey) {
+            if (dateKey === getTodayKey()) {
+                viewingDate = null;
+            } else {
+                viewingDate = dateKey;
+            }
+            renderEntries();
+            renderCalendar();
+            closeCalendar();
+        }
+
+        function goToToday() {
+            viewingDate = null;
+            calendarMonth = new Date().getMonth();
+            calendarYear = new Date().getFullYear();
+            renderEntries();
+        }
+
+        // Calendar event listeners
+        calendarBtn.addEventListener('click', openCalendar);
+        sidebarOverlay.addEventListener('click', closeCalendar);
+        backToTodayBtn.addEventListener('click', goToToday);
+
+        prevMonthBtn.addEventListener('click', () => {
+            calendarMonth--;
+            if (calendarMonth < 0) {
+                calendarMonth = 11;
+                calendarYear--;
+            }
+            renderCalendar();
+        });
+
+        nextMonthBtn.addEventListener('click', () => {
+            const today = new Date();
+            const nextMonthDate = new Date(calendarYear, calendarMonth + 1, 1);
+            if (nextMonthDate <= today) {
+                calendarMonth++;
+                if (calendarMonth > 11) {
+                    calendarMonth = 0;
+                    calendarYear++;
+                }
+                renderCalendar();
+            }
+        });
+
+        // Close sidebar with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && calendarSidebar.classList.contains('open')) {
+                closeCalendar();
+            }
+        });
+
+        // Initialize
+        renderEntries();
+    </script>
+</body>
+</html>
